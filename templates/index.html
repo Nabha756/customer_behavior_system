@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Behavior AI Analytics Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div class="flex min-h-screen">
+    <aside class="w-72 glass-panel hidden lg:block p-6">
+      <h1 class="text-xl font-bold mb-6">CBI Platform</h1>
+      <nav class="space-y-3 text-sm">
+        <a href="#overview" class="nav-link">Overview</a>
+        <a href="#segments" class="nav-link">User Segments</a>
+        <a href="#prediction" class="nav-link">Churn Prediction</a>
+        <a href="#realtime" class="nav-link">Real-Time Activity</a>
+        <a href="#revenue" class="nav-link">Revenue Analytics</a>
+        <a href="#devices" class="nav-link">Device Analytics</a>
+        <a href="#engagement" class="nav-link">Engagement Trends</a>
+      </nav>
+      <div class="mt-8">
+        <div class="text-xs text-slate-400">Active Users</div>
+        <div id="activeUsersCount" class="text-3xl font-semibold">0</div>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-4 md:p-8 space-y-6">
+      <section class="glass-panel p-4 md:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h1 class="text-xl md:text-2xl font-semibold">Customer Behavior Dashboard</h1>
+          <p class="text-slate-400 text-sm">Live analytics, churn intelligence, and behavior insights</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="chip chip-live">Live</span>
+          <span class="chip">MongoDB Connected</span>
+          <span class="chip">JWT Protected APIs</span>
+        </div>
+      </section>
+
+      <section id="overview" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="glass-card"><h3>Total Events</h3><p id="totalEvents">0</p></div>
+        <div class="glass-card"><h3>Revenue</h3><p id="totalRevenue">0</p></div>
+        <div class="glass-card"><h3>Conversion Rate</h3><p id="conversionRate">0%</p></div>
+        <div class="glass-card"><h3>Avg Session</h3><p id="avgSession">0 sec</p></div>
+      </section>
+
+      <section class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <div id="segments" class="glass-panel xl:col-span-1 p-4"><h2 class="section-title">User Segments</h2><canvas id="segmentChart"></canvas></div>
+        <div id="engagement" class="glass-panel xl:col-span-2 p-4"><h2 class="section-title">Engagement Trends</h2><canvas id="engagementChart"></canvas></div>
+      </section>
+
+      <section class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <div id="devices" class="glass-panel p-4"><h2 class="section-title">Device Analytics</h2><canvas id="deviceChart"></canvas></div>
+        <div id="revenue" class="glass-panel p-4"><h2 class="section-title">Revenue Timeline</h2><canvas id="revenueChart"></canvas></div>
+        <div class="glass-panel p-4"><h2 class="section-title">Funnel</h2><canvas id="funnelChart"></canvas></div>
+      </section>
+
+      <section id="realtime" class="glass-panel p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="section-title mb-0">Real-Time Activity Feed</h2>
+          <span class="text-xs text-slate-400">Auto-updates every new event</span>
+        </div>
+        <ul id="liveFeed" class="space-y-2 max-h-64 overflow-y-auto"></ul>
+      </section>
+
+      <section class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <div class="glass-panel p-4">
+          <h2 class="section-title">AI Insights</h2>
+          <div id="insightsList" class="space-y-2"></div>
+          <h2 class="section-title mt-4">Predictive Alerts</h2>
+          <div id="alertsList" class="space-y-2"></div>
+        </div>
+
+        <div id="prediction" class="glass-panel p-4">
+          <h2 class="section-title">Churn Prediction</h2>
+          <form id="predictionForm" class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <input class="field" name="session_duration" type="number" placeholder="Session duration" required />
+            <input class="field" name="purchase_amount" type="number" placeholder="Purchase amount" required />
+            <input class="field" name="is_bounce" type="number" min="0" max="1" placeholder="is_bounce (0/1)" required />
+            <input class="field" name="events_count" type="number" placeholder="events_count" required />
+            <input class="field" name="days_since_last_seen" type="number" placeholder="days_since_last_seen" required />
+            <button class="btn-primary md:col-span-2" type="submit">Run Prediction</button>
+          </form>
+          <div id="predictionResult" class="text-sm text-slate-200 mt-3"></div>
+        </div>
+      </section>
+
+      <section class="glass-panel p-4">
+        <h2 class="section-title">Recent Activities</h2>
+        <div class="overflow-auto">
+          <table class="w-full text-sm table-modern">
+            <thead><tr class="text-slate-400"><th class="p-2 text-left">User</th><th class="p-2 text-left">Event</th><th class="p-2 text-left">Page</th><th class="p-2 text-left">Device</th><th class="p-2 text-left">Revenue</th></tr></thead>
+            <tbody id="activityRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
